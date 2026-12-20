@@ -1,0 +1,9 @@
+#![dialect(Rust)]
+
+fn answer() -> u8 {
+    42
+}
+
+fn main() -> u8 {
+    answer()
+}
