@@ -1,0 +1,11 @@
+Rattle Silicon
+Copyright 2026 ViktorBystrov72 and contributors
+
+This independent project uses AnTT and the Rattle grammar developed by
+Anthropic PBC. The bootstrap fetches the upstream source at the revision
+specified in scripts/bootstrap.py. Upstream copyright notices, license
+texts and third-party attributions are retained with the installation.
+
+Rattle and AnTT
+Copyright 2026 Anthropic PBC
+https://github.com/anthropics/rattle
