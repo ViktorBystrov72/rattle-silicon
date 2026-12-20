@@ -1,0 +1,10 @@
+/.build/
+/target/
+/openspec/
+/local/
+.DS_Store
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.env*
