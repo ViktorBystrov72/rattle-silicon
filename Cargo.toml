@@ -1,0 +1,18 @@
+[package]
+name = "rattle-silicon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Experimental compiler for a subset of Rattle on Apple silicon"
+license = "Apache-2.0"
+repository = "https://github.com/ViktorBystrov72/rattle-silicon"
+publish = false
+
+[dependencies]
+libc = "0.2"
+syn = { version = "2", features = ["full", "extra-traits"] }
+tempfile = { version = "3", default-features = false }
+
+[profile.release]
+overflow-checks = true
+strip = "debuginfo"
