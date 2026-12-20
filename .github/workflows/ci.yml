@@ -1,0 +1,42 @@
+name: Native tests
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ViktorBystrov72/agent-cleanup
+          ref: 4477858bd8e85021c08a49a4cdbdd0e4d8efb26c
+          path: consumer
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - name: Check tracked files
+        run: python3 consumer/scripts/check-public.py
+      - name: Install native Rust tools
+        run: |
+          test "$(uname -m)" = arm64
+          rustup toolchain install nightly-2026-08-15 --profile minimal --component rustfmt,clippy
+      - name: Build AnTT and the compiler from source
+        run: make bootstrap
+      - run: make lint
+      - run: make test
+      - name: Compare both native policy programs with Go
+        run: AGENT_CLEANUP="$PWD/consumer" make verify
+      - name: Check offline reuse and cleanup
+        run: |
+          CARGO_NET_OFFLINE=true /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network*)' /usr/bin/make bootstrap
+          make clean
+          test ! -e .build/.antt
+          test ! -L .build/bin/rattle-silicon
