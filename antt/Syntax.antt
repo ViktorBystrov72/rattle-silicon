@@ -1,0 +1,47 @@
+from Prim.Native.String use String
+from Rattle.base.specs.Text use Text
+from Rattle.syntax.specs.Ast use Ast, Sort
+use Rattle.syntax.specs.Grammar
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], flat_map, ◌∷◌
+from std.Option use none, some
+
+-- Grammar.body parses blocks recursively, but leaves local item declarations
+-- as unparsed input. Do not accept local items in the supported expressions.
+abbrev checked : {s : Sort} → Ast s → Bool
+checked Ast.nil = true
+checked (Ast.cons first rest) = checked first && checked rest
+checked Ast.none = true
+checked (Ast.some value) = checked value
+checked (Ast.evaluate value _) = checked value
+checked (Ast.let_statement _ _ value other) = checked value && checked other
+checked (Ast.block body) = checked body
+checked (Ast.if_else test body other) = checked test && checked body && checked other
+checked (Ast.while _ test body) = checked test && checked body
+checked (Ast.unary _ value) = checked value
+checked (Ast.binary left _ right) = checked left && checked right
+checked (Ast.call function args) = checked function && checked args
+checked (Ast.field value _) = checked value
+checked (Ast.tuple values) = checked values
+checked (Ast.return value) = checked value
+checked (Ast.named _) = true
+checked (Ast.literal _) = true
+checked (Ast.macro _ _) = true
+checked _ = false
+
+abbrev valid : Ast Sort.declaration → Bool
+valid (Ast.inner_attribute _) = true
+valid (Ast.function_item _ _ _ _ _ _ _ (some input)) =
+    elim (Grammar.body input) [ some statements ↦ checked statements | none ↦ false ]
+valid _ = false
+
+abbrev bodies : Ast (Sort.many Sort.item) → Bool
+bodies Ast.nil = true
+bodies (Ast.cons (Ast.declared _ _ _ what) rest) = valid what && bodies rest
+bodies _ = false
+
+abbrev verdict : List Text → String
+verdict chunks = elim (Grammar.file (flat_map (λ part. part) chunks)) [
+  | none ↦ "invalid file"
+  | some items ↦ cond (bodies items) "syntax accepted" "invalid body or unsupported syntax"
+]
